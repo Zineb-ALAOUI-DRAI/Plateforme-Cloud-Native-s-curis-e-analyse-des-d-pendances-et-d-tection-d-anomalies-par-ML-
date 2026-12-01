@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"/></head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<header th:fragment="navbar">
+  <div class="topbar" th:text="${storeAnnouncement}">Livraison à Casablanca · Paiement simulé (lab de sécurité)</div>
+  <nav class="navbar">
+    <a class="brand" href="/"><span class="logo">🛍️</span><span>VulnShop</span></a>
+    <form class="search" method="get" action="/search">
+      <input type="text" name="q" placeholder="Rechercher un produit..."/>
+      <button type="submit">Rechercher</button>
+    </form>
+    <div class="nav-right">
+      <a class="cart-link" href="/cart">🛒 Panier
+        <span class="cart-badge" th:if="${session.cart != null and !session.cart.isEmpty()}"
+              th:text="${session.cart.size()}">0</span>
+      </a>
+      <a th:if="${session.authUser == null}" href="/login">Connexion</a>
+      <span th:if="${session.authUser != null}" style="display:flex;align-items:center;gap:1rem">
+        <a href="/account">👤 <span th:text="${session.authUser}">user</span></a>
+        <a th:if="${session.authRole == 'ADMIN'}" href="/admin">Admin</a>
+        <a href="/logout">Déconnexion</a>
+      </span>
+    </div>
+  </nav>
+  <div class="catbar">
+    <a href="/category/TELEPHONES">📱 Téléphones</a>
+    <a href="/category/PC_GAMING">💻 PC &amp; Gaming</a>
+    <a href="/category/TELEVISEURS">📺 Téléviseurs</a>
+    <a href="/category/ACCESSOIRES">🎧 Accessoires</a>
+  </div>
+</header>
+
+<!-- ================= SIDEBAR ================= -->
+<aside class="sidebar" th:fragment="sidebar">
+  <h3>Catégories</h3>
+  <a class="side-item" href="/category/TELEPHONES"><span class="si-ic">📱</span> Téléphones</a>
+  <a class="side-item" href="/category/PC_GAMING"><span class="si-ic">💻</span> PC &amp; Gaming</a>
+  <a class="side-item" href="/category/TELEVISEURS"><span class="si-ic">📺</span> Téléviseurs</a>
+  <a class="side-item" href="/category/ACCESSOIRES"><span class="si-ic">🎧</span> Accessoires</a>
+
+  <h3>Mon compte</h3>
+  <th:block th:if="${session.authUser == null}">
+    <a class="side-item" href="/login"><span class="si-ic">🔐</span> Connexion</a>
+    <a class="side-item" href="/register"><span class="si-ic">✨</span> Créer un compte</a>
+  </th:block>
+  <th:block th:if="${session.authUser != null}">
+    <a class="side-item" href="/account"><span class="si-ic">👤</span> Tableau de bord</a>
+    <a class="side-item" href="/account/orders"><span class="si-ic">📦</span> Mes commandes</a>
+    <a class="side-item" href="/account/mobile-sync"><span class="si-ic">📱</span> Synchronisation mobile</a>
+    <a class="side-item" href="/account/profile"><span class="si-ic">⚙️</span> Mon profil</a>
+    <a class="side-item" href="/logout"><span class="si-ic">🚪</span> Déconnexion</a>
+  </th:block>
+
+  <th:block th:if="${session.authRole == 'ADMIN'}">
+    <h3>Administration</h3>
+    <a class="side-item" href="/admin"><span class="si-ic">🛠️</span> Dashboard</a>
+    <a class="side-item" href="/admin/customers"><span class="si-ic">👥</span> Clients</a>
+    <a class="side-item" href="/admin/messages"><span class="si-ic">✉️</span> Messages</a>
+    <a class="side-item" href="/admin/promotions"><span class="si-ic">🏷️</span> Promotions</a>
+    <a class="side-item" href="/admin/catalog"><span class="si-ic">📚</span> Catalogue &amp; imports</a>
+    <a class="side-item" href="/admin/orders/transfer"><span class="si-ic">🔄</span> Transfert commandes</a>
+    <a class="side-item" href="/admin/communications"><span class="si-ic">✉️</span> Communication</a>
+    <a class="side-item" href="/admin/reports"><span class="si-ic">📈</span> Rapports</a>
+    <a class="side-item" href="/admin/integrations"><span class="si-ic">🔌</span> Intégrations</a>
+  </th:block>
+
+  <h3>Boutique</h3>
+  <a class="side-item" href="/"><span class="si-ic">🏠</span> Accueil</a>
+  <a class="side-item" href="/cart"><span class="si-ic">🛒</span> Mon panier</a>
+  <a class="side-item" href="/contact"><span class="si-ic">💬</span> Contact</a>
+  <a class="side-item" href="/about"><span class="si-ic">ℹ️</span> À propos</a>
+</aside>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" th:fragment="footer">
+  <div class="cols">
+    <div class="col">
+      <h4>VulnShop</h4>
+      <p>Boutique high-tech de démonstration développée dans le cadre d'un projet de fin d'études
+         à l'EMSI Casablanca.</p>
+    </div>
+    <div class="col">
+      <h4>Boutique</h4>
+      <p><a href="/category/TELEPHONES">Téléphones</a><br/>
+         <a href="/category/PC_GAMING">PC &amp; Gaming</a><br/>
+         <a href="/category/TELEVISEURS">Téléviseurs</a><br/>
+         <a href="/category/ACCESSOIRES">Accessoires</a></p>
+    </div>
+    <div class="col">
+      <h4>Mon compte</h4>
+      <p><a href="/account">Mon compte</a><br/>
+         <a href="/account/orders">Mes commandes</a><br/>
+         <a href="/register">Créer un compte</a><br/>
+         <a href="/contact">Contact &amp; support</a></p>
+    </div>
+    <div class="col">
+      <h4>Sécurité</h4>
+      <p>Application volontairement vulnérable à but pédagogique.
+         Usage en laboratoire isolé uniquement.</p>
+    </div>
+  </div>
+  <div class="bottom">© 2026 VulnShop — Projet de fin d'études, EMSI Casablanca · Paiements simulés.</div>
+</footer>
+
+<!-- ================= CARTE PRODUIT (réutilisable) ================= -->
+<div class="card" th:fragment="productcard(p)">
+  <a th:href="@{'/product/' + ${p.id}}">
+    <div class="thumb">
+      <span class="emoji-fallback" th:text="${p.icon}">📦</span>
+      <img th:src="${p.imageUrl}" th:alt="${p.name}" th:attr="data-cat=${p.category}" loading="lazy"
+           onerror="this.onerror=null;this.src='/img/'+this.getAttribute('data-cat')+'.svg'"/>
+    </div>
+  </a>
+  <div class="body">
+    <span class="cat-tag" th:text="${p.category}">CAT</span>
+    <h3 th:text="${p.name}">Produit</h3>
+    <div class="desc" th:text="${p.description}">desc</div>
+    <div class="price"><span th:text="${p.price}">0</span> MAD</div>
+    <span class="badge-stock" th:if="${p.stock > 0}" th:text="'En stock (' + ${p.stock} + ')'">En stock</span>
+    <span class="badge-stock out" th:unless="${p.stock > 0}">Rupture de stock</span>
+    <form method="post" action="/cart/add" style="margin-top:.6rem">
+      <input type="hidden" name="productId" th:value="${p.id}"/>
+      <input type="hidden" name="quantity" value="1"/>
+      <button class="btn full" type="submit" th:disabled="${p.stock <= 0}">Ajouter au panier</button>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

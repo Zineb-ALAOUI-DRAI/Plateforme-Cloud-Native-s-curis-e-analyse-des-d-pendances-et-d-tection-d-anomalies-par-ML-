@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>VulnShop — High-tech à Casablanca</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+
+    <main class="main">
+      <!-- ===== Carousel (vraies photos) ===== -->
+      <div class="carousel" id="carousel">
+        <div class="slides" id="slides">
+          <div class="slide">
+            <img src="https://tse3.mm.bing.net/th/id/OIF.phVD0EhEYdpJ1nYqDiYnGA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="High-tech"/>
+            <div class="overlay">
+              <h2>Le meilleur de la high-tech</h2>
+              <p>Smartphones, PC, TV et accessoires — livrés à Casablanca.</p>
+              <a class="btn-light" href="/category/TELEPHONES">Voir les téléphones</a>
+            </div>
+          </div>
+          <div class="slide">
+            <img src="https://tse1.mm.bing.net/th/id/OIP.gyBRTsxMSLAftkZiTm9-cQHaLH?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Gaming"/>
+            <div class="overlay">
+              <h2>Setup Gaming ultime</h2>
+              <p>PC, consoles et accessoires pour les vrais gamers.</p>
+              <a class="btn-light" href="/category/PC_GAMING">Voir le gaming</a>
+            </div>
+          </div>
+          <div class="slide">
+            <img src="https://tse2.mm.bing.net/th/id/OIP.Fiuo8FZ7VhIAMgvGElTxwQHaEo?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Téléviseurs"/>
+            <div class="overlay">
+              <h2>Cinéma à la maison</h2>
+              <p>Téléviseurs 4K OLED &amp; QLED jusqu'à 65 pouces.</p>
+              <a class="btn-light" href="/category/TELEVISEURS">Voir les TV</a>
+            </div>
+          </div>
+        </div>
+        <div class="dots" id="dots">
+          <button class="dot active" data-i="0"></button>
+          <button class="dot" data-i="1"></button>
+          <button class="dot" data-i="2"></button>
+        </div>
+      </div>
+
+      <!-- ===== Engagements ===== -->
+      <div class="promises">
+        <div class="promise"><div class="ic">🚚</div><b>Livraison rapide</b><span>Partout au Maroc</span></div>
+        <div class="promise"><div class="ic">🛡️</div><b>Garantie 2 ans</b><span>Sur tous les produits</span></div>
+        <div class="promise"><div class="ic">🔒</div><b>Paiement sécurisé</b><span>Simulé (lab)</span></div>
+        <div class="promise"><div class="ic">💬</div><b>Support réactif</b><span>7j/7</span></div>
+      </div>
+
+      <!-- ===== Top ventes ===== -->
+      <div class="section-head"><h2>🔥 Top ventes</h2></div>
+      <div class="grid">
+        <div th:each="p : ${topSellers}"><div th:replace="~{fragments :: productcard(${p})}"></div></div>
+      </div>
+
+      <!-- ===== Produits par catégorie ===== -->
+      <div th:each="s : ${sections}">
+        <div class="section-head">
+          <h2><span th:text="${s.icon}">🛍️</span> <span th:text="${s.label}">Catégorie</span></h2>
+          <a th:href="@{'/category/' + ${s.code}}">Voir tout →</a>
+        </div>
+        <div class="grid">
+          <div th:each="p : ${s.products}"><div th:replace="~{fragments :: productcard(${p})}"></div></div>
+        </div>
+      </div>
+
+      <!-- ===== Avis clients (carousel côte à côte) ===== -->
+      <div class="section-head">
+        <h2>💬 Avis de nos clients</h2>
+        <div style="display:flex;gap:.5rem">
+          <button class="rev-nav" onclick="revScroll(-1)">‹</button>
+          <button class="rev-nav" onclick="revScroll(1)">›</button>
+        </div>
+      </div>
+      <div class="rev-wrap">
+        <div class="rev-track" id="revTrack">
+          <div class="review" th:each="r : ${reviews}">
+            <div class="top">
+              <span class="who" th:text="${r.author}">Client</span>
+              <span class="stars" th:text="${r.stars}">★★★★★</span>
+            </div>
+            <!-- A05:2025 XSS stocké : th:utext (démo). -->
+            <p th:utext="${r.content}">Avis</p>
+            <div class="date" th:text="${r.createdAt}">date</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div th:replace="~{fragments :: footer}"></div>
+
+  <script>
+    (function () {
+      var i = 0, n = 3, slides = document.getElementById('slides');
+      var dots = document.querySelectorAll('#dots .dot');
+      function go(k){ i=(k+n)%n; slides.style.transform='translateX(-'+(i*100)+'%)';
+        dots.forEach(function(d,j){ d.classList.toggle('active', j===i); }); }
+      dots.forEach(function(d){ d.addEventListener('click', function(){ go(+d.dataset.i); }); });
+      setInterval(function(){ go(i+1); }, 5000);
+    })();
+    function revScroll(dir){ document.getElementById('revTrack').scrollBy({left: dir*300, behavior:'smooth'}); }
+  </script>
+</body>
+</html>

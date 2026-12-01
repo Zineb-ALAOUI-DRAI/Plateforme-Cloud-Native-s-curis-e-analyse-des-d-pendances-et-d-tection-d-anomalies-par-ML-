@@ -1,0 +1,86 @@
+spring:
+  application:
+    name: vulnshop
+  # ----- Base de données PAR DÉFAUT : H2 fichier (persistant, zéro installation) -----
+  datasource:
+    url: jdbc:h2:file:./vulnshop-data;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ${DB_PASSWORD:}      # VULN A04/A02 : mot de passe BD vide par défaut
+  sql:
+    init:
+      mode: never                  # le schéma/seed est géré par DataInitializer (persistant)
+  thymeleaf:
+    cache: false
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+  # VULN A02:2025 : console H2 activée et ouverte au réseau
+  h2:
+    console:
+      enabled: true
+      settings:
+        web-allow-others: true
+
+# VULN A02:2025 : tous les endpoints Actuator exposés
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+server:
+  port: 8080
+  error:
+    include-stacktrace: always     # VULN A02:2025 : fuite d'information
+    include-message: always
+
+# Secrets "en dur" (VULN A04/A02) — à externaliser (Vault) côté FIX
+app:
+  crypto:
+    aes-key: "1234567890123456"
+  jwt:
+    secret: "supersecret"
+
+---
+# ===== PROFIL 'mysql' : vraie base serveur (via docker-compose) =====
+# Lancer :  docker compose up -d   puis   SET SPRING_PROFILES_ACTIVE=mysql & mvn spring-boot:run
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: jdbc:mysql://localhost:3307/vulnshop?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: root
+  h2:
+    console:
+      enabled: false
+
+---
+# ===== PROFIL 'prod' (CORRIGÉ A02) =====
+spring:
+  config:
+    activate:
+      on-profile: prod
+  h2:
+    console:
+      enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+server:
+  error:
+    include-stacktrace: never
+    include-message: never

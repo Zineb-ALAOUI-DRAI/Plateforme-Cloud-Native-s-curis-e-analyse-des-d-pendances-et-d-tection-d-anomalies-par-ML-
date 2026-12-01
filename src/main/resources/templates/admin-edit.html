@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Modifier un produit — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <p><a href="/admin">← Dashboard</a></p>
+      <div class="section-head"><h2>✏️ Modifier le produit</h2></div>
+
+      <div class="panel" style="max-width:560px">
+        <form method="post" action="/admin/product/update">
+          <input type="hidden" name="id" th:value="${product.id}"/>
+          <label>Nom</label>
+          <input type="text" name="name" th:value="${product.name}" required/>
+          <label>Description</label>
+          <input type="text" name="description" th:value="${product.description}"/>
+          <div style="display:flex;gap:.8rem">
+            <div style="flex:1"><label>Prix (MAD)</label>
+              <input type="number" step="0.01" name="price" th:value="${product.price}" required/></div>
+            <div style="flex:1"><label>Stock</label>
+              <input type="number" name="stock" th:value="${product.stock}" required/></div>
+          </div>
+          <div style="display:flex;gap:.8rem">
+            <div style="flex:1"><label>Catégorie</label>
+              <select name="category">
+                <option value="TELEPHONES"  th:selected="${product.category == 'TELEPHONES'}">📱 Téléphones</option>
+                <option value="PC_GAMING"   th:selected="${product.category == 'PC_GAMING'}">💻 PC &amp; Gaming</option>
+                <option value="TELEVISEURS" th:selected="${product.category == 'TELEVISEURS'}">📺 Téléviseurs</option>
+                <option value="ACCESSOIRES" th:selected="${product.category == 'ACCESSOIRES'}">🎧 Accessoires</option>
+              </select>
+            </div>
+            <div style="flex:1"><label>Icône (emoji)</label>
+              <input type="text" name="icon" th:value="${product.icon}"/></div>
+          </div>
+          <label>Image (URL)</label>
+          <input type="text" name="imageUrl" th:value="${product.imageUrl}"/>
+          <button class="btn full" type="submit">💾 Enregistrer les modifications</button>
+        </form>
+      </div>
+
+      <div class="panel" style="max-width:560px">
+        <h3 style="margin-top:0">Aperçu de mise à jour rapide</h3>
+        <p class="hint">Vérifiez le nom et le prix avant de sauvegarder les modifications.</p>
+        <form action="/admin/product/quick-update" method="post" data-async-form data-result="#quick-update-result">
+          <label>Nom</label><input type="text" name="name" th:value="${product.name}"/>
+          <label>Prix (MAD)</label><input type="number" step="0.01" name="price" th:value="${product.price}"/>
+          <button class="btn ghost" type="submit">Vérifier la mise à jour</button>
+        </form>
+        <pre class="api-result" id="quick-update-result" hidden></pre>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+  <script src="/js/async-forms.js"></script>
+</body>
+</html>

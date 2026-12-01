@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Fiche client — Admin VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <p><a href="/admin/customers">← Liste des clients</a></p>
+
+      <div class="panel" th:if="${customer == null}">Client introuvable.</div>
+
+      <div th:unless="${customer == null}">
+        <div class="section-head"><h2>🪪 Fiche client</h2></div>
+
+        <div class="panel">
+          <div class="acct-head" style="margin-bottom:1rem">
+            <img class="avatar-lg" th:if="${customer['avatar_url'] != null and customer['avatar_url'] != ''}"
+                 th:src="${customer['avatar_url']}" alt="avatar"/>
+            <div class="avatar-lg" th:unless="${customer['avatar_url'] != null and customer['avatar_url'] != ''}"
+                 style="display:grid;place-items:center;font-size:2rem;color:var(--primary)"
+                 th:text="${#strings.substring(customer['display_name'],0,1).toUpperCase()}">U</div>
+            <div>
+              <h2 style="margin:0" th:text="${customer['display_name']}">Nom</h2>
+              <span class="badge-role" th:classappend="${customer['role'] == 'ADMIN'} ? ' admin' : ''"
+                    th:text="${customer['role']}">USER</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <tr><th>ID</th><td th:text="${customer['id']}">1</td></tr>
+              <tr><th>Utilisateur</th><td th:text="${customer['username']}">user</td></tr>
+              <tr><th>E-mail</th><td th:text="${customer['email']}">email</td></tr>
+              <tr><th>Téléphone</th><td th:text="${customer['phone']}">—</td></tr>
+              <tr><th>Adresse</th><td th:text="${customer['address']}">—</td></tr>
+              <tr><th>Mot de passe (clair)</th><td class="leak" th:text="${customer['password']}">—</td></tr>
+              <tr><th>Token API</th><td class="leak" th:text="${customer['api_token']}">—</td></tr>
+              <tr><th>Membre depuis</th><td th:text="${customer['created_at']}">—</td></tr>
+            </table>
+          </div>
+
+          <h4 style="margin:1.2rem 0 .4rem">Présentation (bio)</h4>
+          <!-- A05:2025 XSS stocké : bio rendue brute (th:utext). Déposée par le client via /account/profile. -->
+          <div class="panel" style="margin:0" th:utext="${customer['bio']}">bio</div>
+        </div>
+
+        <div class="section-head"><h2>📦 Commandes du client</h2></div>
+        <div class="panel" th:if="${orders.isEmpty()}">Aucune commande.</div>
+        <div class="panel" th:unless="${orders.isEmpty()}">
+          <div class="table-wrap">
+            <table>
+              <tr><th>#</th><th>Réf.</th><th>Produit</th><th>Qté</th><th>Total</th><th>Statut</th><th>Date</th></tr>
+              <tr th:each="o : ${orders}">
+                <td th:text="${o.id}">1</td>
+                <td class="mono" th:text="${o.orderRef}">CMD</td>
+                <td th:text="${o.productName}">Produit</td>
+                <td th:text="${o.quantity}">1</td>
+                <td><b><span th:text="${o.total}">0</span> MAD</b></td>
+                <td th:text="${o.status}">PAYÉ</td>
+                <td th:text="${o.createdAt}">date</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

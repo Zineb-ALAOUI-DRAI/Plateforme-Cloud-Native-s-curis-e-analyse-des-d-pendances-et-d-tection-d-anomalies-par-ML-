@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Clients — Admin VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="section-head"><h2>👥 Gestion des clients</h2></div>
+
+      <div class="panel" style="border:1px solid #d6e0ff;background:#f3f6ff">
+        Base clients — accès réservé au rôle <b>ADMIN</b>. Données personnelles affichées en clair.
+      </div>
+
+      <div class="panel">
+        <form method="get" action="/admin/customers" style="display:flex; gap:.5rem; align-items:center; margin:0">
+          <input type="text" name="q" th:value="${q}" placeholder="Rechercher par nom, e-mail..." style="margin:0"/>
+          <button class="btn" type="submit" style="white-space:nowrap">Rechercher</button>
+          <a class="btn ghost" href="/admin/customers" style="white-space:nowrap">Réinitialiser</a>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <tr>
+              <th>ID</th><th>Utilisateur</th><th>Nom affiché</th><th>E-mail</th>
+              <th>Rôle</th><th>Mot de passe</th><th>Token API</th><th></th>
+            </tr>
+            <tr th:each="c : ${customers}">
+              <td th:text="${c['id']}">1</td>
+              <td th:text="${c['username']}">user</td>
+              <td th:text="${c['display_name']}">Nom</td>
+              <td th:text="${c['email']}">email</td>
+              <td>
+                <span class="badge-role" th:classappend="${c['role'] == 'ADMIN'} ? ' admin' : ''"
+                      th:text="${c['role']}">USER</span>
+              </td>
+              <td class="leak" th:text="${c['password']}">—</td>
+              <td class="leak" th:text="${c['api_token']}">—</td>
+              <td><a class="btn ghost sm" th:href="@{'/admin/customer/' + ${c['id']}}">Fiche</a></td>
+            </tr>
+          </table>
+        </div>
+        <p class="hint" style="margin-top:.8rem" th:if="${customers.isEmpty()}">Aucun client trouvé.</p>
+        <p class="hint" style="margin-top:.8rem" th:unless="${customers.isEmpty()}">
+          <span th:text="${customers.size()}">0</span> client(s).
+        </p>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

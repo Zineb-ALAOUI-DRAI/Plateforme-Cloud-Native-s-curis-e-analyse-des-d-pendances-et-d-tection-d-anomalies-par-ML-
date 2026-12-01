@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Intégrations — VulnShop</title><link rel="stylesheet" th:href="@{/css/style.css}"/></head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout"><div th:replace="~{fragments :: sidebar}"></div><main class="main">
+    <p class="crumb"><a href="/admin">← Administration</a></p>
+    <div class="section-head"><div><h2>🔌 Intégrations</h2><p class="hint">Testez la connexion à la source de données de laboratoire.</p></div></div>
+    <section class="panel" style="max-width:680px">
+      <form action="/admin/datasource/test" method="post" data-async-form data-result="#datasource-result">
+        <label>URL JDBC</label>
+        <input name="jdbcUrl" value="jdbc:mysql://localhost:3307/vulnshop?useSSL=false" required/>
+        <button class="btn" type="submit">Tester la connexion</button>
+      </form><pre class="api-result" id="datasource-result" hidden></pre>
+    </section>
+  </main></div>
+  <div th:replace="~{fragments :: footer}"></div><script src="/js/async-forms.js"></script>
+</body>
+</html>

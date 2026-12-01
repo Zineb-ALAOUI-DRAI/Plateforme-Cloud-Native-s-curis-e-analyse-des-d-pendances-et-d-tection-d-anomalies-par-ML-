@@ -1,0 +1,32 @@
+# Base de données serveur pour VulnShop (profil 'mysql').
+# Lancer :  docker compose up -d
+# Puis :    SET SPRING_PROFILES_ACTIVE=mysql  &  mvn spring-boot:run   (Windows)
+# phpMyAdmin pour visualiser la BD : http://localhost:8081  (root / root)
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: vulnshop-mysql
+    # Plugin d'auth natif pour compatibilité avec l'ancien connecteur (démo A03).
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: vulnshop
+    ports:
+      - "3307:3306"
+    volumes:
+      - vulnshop-db:/var/lib/mysql   # persistance des données
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: vulnshop-pma
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8081:80"
+    depends_on:
+      - mysql
+
+volumes:
+  vulnshop-db:

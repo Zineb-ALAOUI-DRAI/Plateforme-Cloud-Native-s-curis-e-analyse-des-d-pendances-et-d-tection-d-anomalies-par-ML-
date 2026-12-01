@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>À propos — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+
+      <!-- Bannière -->
+      <div class="carousel" style="margin-bottom:1.5rem">
+        <div class="slide" style="height:240px">
+          <img src="https://loremflickr.com/1200/400/electronics,store?lock=77" alt="Notre boutique"/>
+          <div class="overlay" style="max-width:70%">
+            <h2>Bienvenue chez VulnShop</h2>
+            <p>Votre boutique high-tech de référence à Casablanca.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Présentation -->
+      <div class="panel">
+        <h3>Notre boutique</h3>
+        <p>VulnShop est une boutique spécialisée dans la vente de produits high-tech :
+           smartphones, ordinateurs et matériel gaming, téléviseurs et accessoires.
+           Nous sélectionnons les meilleures marques pour vous offrir qualité, choix et
+           prix compétitifs, avec une livraison partout au Maroc.</p>
+        <span class="pill">Des milliers de produits · Livraison au Maroc</span>
+      </div>
+
+      <!-- Localisation / Horaires / Contact -->
+      <div style="display:flex; gap:1.25rem; flex-wrap:wrap">
+        <div class="panel" style="flex:1; min-width:250px">
+          <h3>📍 Localisation</h3>
+          <p>
+            Boulevard Zerktouni, quartier Maârif<br/>
+            20000 Casablanca, Maroc
+          </p>
+          <div style="height:180px;border-radius:12px;overflow:hidden">
+            <iframe title="Carte"
+              src="https://www.google.com/maps?q=Maarif,Casablanca&output=embed"
+              style="border:0;width:100%;height:100%"></iframe>
+          </div>
+        </div>
+
+        <div class="panel" style="flex:1; min-width:250px">
+          <h3>🕒 Horaires</h3>
+          <p>
+            Lundi – Vendredi : 9h00 – 20h00<br/>
+            Samedi : 9h00 – 21h00<br/>
+            Dimanche : 10h00 – 14h00
+          </p>
+          <h3>📞 Contact</h3>
+          <p>
+            ✉️ contact@vulnshop.ma<br/>
+            ☎️ +212 5 22 00 00 00<br/>
+            💬 Support 7j/7
+          </p>
+        </div>
+      </div>
+
+      <!-- Engagements -->
+      <div class="section-head"><h2>Nos engagements</h2></div>
+      <div class="promises">
+        <div class="promise"><div class="ic">🚚</div><b>Livraison rapide</b><span>Partout au Maroc</span></div>
+        <div class="promise"><div class="ic">🛡️</div><b>Garantie 2 ans</b><span>Sur tous les produits</span></div>
+        <div class="promise"><div class="ic">💳</div><b>Paiement sécurisé</b><span>Plusieurs moyens acceptés</span></div>
+        <div class="promise"><div class="ic">↩️</div><b>Retour 14 jours</b><span>Satisfait ou remboursé</span></div>
+      </div>
+
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

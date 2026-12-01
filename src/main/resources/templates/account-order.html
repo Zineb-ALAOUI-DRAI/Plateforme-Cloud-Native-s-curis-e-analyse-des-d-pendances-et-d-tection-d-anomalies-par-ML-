@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Commande — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <p><a href="/account/orders">← Mes commandes</a></p>
+      <div class="section-head"><h2>🧾 Détail de la commande</h2></div>
+
+      <div class="panel" th:if="${lines == null or lines.isEmpty()}">
+        Commande introuvable.
+      </div>
+
+      <div th:unless="${lines == null or lines.isEmpty()}">
+        <div class="panel">
+          <p>Référence : <b class="mono" th:text="${ref}">CMD</b><br/>
+             Client : <span th:text="${customer}">—</span><br/>
+             Date : <span th:text="${date}">—</span></p>
+          <div class="table-wrap">
+            <table>
+              <tr><th>Produit</th><th>Qté</th><th>Total</th><th>Statut</th></tr>
+              <tr th:each="o : ${lines}">
+                <td th:text="${o.productName}">Produit</td>
+                <td th:text="${o.quantity}">1</td>
+                <td><b><span th:text="${o.total}">0</span> MAD</b></td>
+                <td th:text="${o.status}">PAYÉ</td>
+              </tr>
+            </table>
+          </div>
+          <div style="text-align:right; margin-top:1rem; font-size:1.2rem">
+            Total : <b style="color:var(--primary)"><span th:text="${total}">0</span> MAD</b>
+          </div>
+        </div>
+        <a class="btn ghost" th:href="@{'/receipt/' + ${ref}}">Voir le reçu →</a>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

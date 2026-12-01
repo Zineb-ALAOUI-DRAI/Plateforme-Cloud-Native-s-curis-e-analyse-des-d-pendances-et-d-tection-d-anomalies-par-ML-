@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Créer un compte — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+
+  <div class="auth">
+    <div class="panel">
+      <h2 style="margin-top:0">Créer un compte</h2>
+      <p class="hint">Un compte est nécessaire pour passer commande sur VulnShop.</p>
+
+      <div class="alert" th:if="${message}" th:text="${message}">Erreur</div>
+
+      <form method="post" action="/register">
+        <input type="hidden" name="next" th:value="${next}"/>
+        <label>Nom d'utilisateur</label>
+        <input type="text" name="username" required autofocus/>
+        <label>Nom complet</label>
+        <input type="text" name="displayName" placeholder="Ex. Zineb Alaoui"/>
+        <label>E-mail</label>
+        <input type="email" name="email" placeholder="vous@exemple.ma"/>
+        <label>Mot de passe</label>
+        <input type="password" name="password" required/>
+        <button class="btn full" type="submit">S'inscrire</button>
+      </form>
+
+      <p class="hint" style="margin-top:1rem">
+        Déjà un compte ? <a href="/login">Se connecter</a>
+      </p>
+    </div>
+  </div>
+
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Admin — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="section-head"><h2>🛠️ Dashboard administrateur</h2></div>
+
+      <div class="panel" style="border:1px solid #d6e0ff;background:#f3f6ff">
+         Espace protégé : accès réservé au rôle <b>ADMIN</b>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+        <div class="panel" style="text-align:center">
+          <div style="color:#64748b;font-size:.85rem">Commandes</div>
+          <div style="font-size:1.8rem;font-weight:800;color:#2563eb" th:text="${orderCount}">0</div>
+        </div>
+        <div class="panel" style="text-align:center">
+          <div style="color:#64748b;font-size:.85rem">Chiffre d'affaires</div>
+          <div style="font-size:1.8rem;font-weight:800;color:#7c3aed"><span th:text="${revenue}">0</span> MAD</div>
+        </div>
+        <div class="panel" style="text-align:center">
+          <div style="color:#64748b;font-size:.85rem">Valeur du stock</div>
+          <div style="font-size:1.8rem;font-weight:800;color:#2563eb"><span th:text="${stockValue}">0</span> MAD</div>
+        </div>
+        <div class="panel" style="text-align:center">
+          <div style="color:#64748b;font-size:.85rem">Clients</div>
+          <div style="font-size:1.8rem;font-weight:800;color:#7c3aed" th:text="${customerCount}">0</div>
+        </div>
+      </div>
+
+      <!-- Accès rapides -->
+      <div class="panel" style="display:flex; gap:.6rem; flex-wrap:wrap">
+        <a class="btn" href="/admin/customers">👥 Gérer les clients</a>
+        <a class="btn ghost" href="/admin/messages">✉️ Boîte support</a>
+        <a class="btn ghost" href="/admin/promotions">🏷️ Promotions</a>
+        <a class="btn ghost" href="/admin/catalog">📚 Catalogue &amp; imports</a>
+        <a class="btn ghost" href="/admin/orders/transfer">🔄 Transfert commandes</a>
+        <a class="btn ghost" href="/admin/integrations">🔌 Intégrations</a>
+      </div>
+
+      <!-- Gestion du stock -->
+      <div class="section-head"><h2>📦 Catalogue &amp; stock</h2></div>
+      <div class="panel">
+        <table>
+          <tr><th>ID</th><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Ventes</th><th>Stock</th><th>Actions</th></tr>
+          <tr th:each="p : ${products}">
+            <td th:text="${p.id}">1</td>
+            <td><span th:text="${p.icon}">📦</span> <span th:text="${p.name}">Produit</span></td>
+            <td th:text="${p.category}">CAT</td>
+            <td><span th:text="${p.price}">0</span> MAD</td>
+            <td th:text="${p.salesCount}">0</td>
+            <td>
+              <form method="post" action="/admin/product/stock" style="display:flex;gap:.3rem;align-items:center">
+                <input type="hidden" name="id" th:value="${p.id}"/>
+                <input type="number" name="stock" th:value="${p.stock}" style="width:70px;margin:0"/>
+                <button class="btn sm" type="submit">OK</button>
+              </form>
+            </td>
+              <td style="display:flex;gap:.3rem">
+              <a class="btn ghost sm" th:href="@{'/admin/product/edit/' + ${p.id}}">✏️</a>
+              <a class="btn ghost sm" th:href="@{'/admin/product/upload/' + ${p.id}}">📤</a>
+              <form method="post" action="/admin/product/delete">
+                <input type="hidden" name="id" th:value="${p.id}"/>
+                <button class="btn ghost sm" type="submit">🗑️</button>
+              </form>
+            </td>
+
+          </tr>
+        </table>
+      </div>
+
+      <!-- Ajout produit -->
+      <div class="section-head"><h2>➕ Ajouter un produit</h2></div>
+      <div class="panel" style="max-width:560px">
+        <form method="post" action="/admin/product/add">
+          <label>Nom</label>
+          <input type="text" name="name" required/>
+          <label>Description</label>
+          <input type="text" name="description"/>
+          <div style="display:flex;gap:.8rem">
+            <div style="flex:1"><label>Prix (MAD)</label><input type="number" step="0.01" name="price" required/></div>
+            <div style="flex:1"><label>Stock</label><input type="number" name="stock" required/></div>
+          </div>
+          <div style="display:flex;gap:.8rem">
+            <div style="flex:1"><label>Catégorie</label>
+              <select name="category">
+                <option value="TELEPHONES">📱 Téléphones</option>
+                <option value="PC_GAMING">💻 PC &amp; Gaming</option>
+                <option value="TELEVISEURS">📺 Téléviseurs</option>
+                <option value="ACCESSOIRES">🎧 Accessoires</option>
+              </select>
+            </div>
+            <div style="flex:1"><label>Icône (emoji)</label><input type="text" name="icon" value="📦"/></div>
+          </div>
+          <label>Image (URL — laisser vide pour une photo automatique)</label>
+          <input type="text" name="imageUrl" placeholder="https://..."/>
+          <button class="btn full" type="submit">Ajouter le produit</button>
+        </form>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

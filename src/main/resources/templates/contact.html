@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Contact — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="section-head"><h2>💬 Contact &amp; support</h2></div>
+
+      <div class="info" th:if="${info}" th:text="${info}">Message envoyé.</div>
+
+      <div class="panel" style="max-width:560px">
+        <p class="hint">Une question sur une commande, un produit ou une livraison ? Écrivez-nous,
+           notre équipe vous répond sous 24h.</p>
+        <form method="post" action="/contact">
+          <label>Votre nom</label>
+          <input type="text" name="name" placeholder="Ex. Zineb Alaoui"/>
+          <label>Votre e-mail</label>
+          <input type="email" name="email" placeholder="vous@exemple.ma"/>
+          <label>Sujet</label>
+          <input type="text" name="subject" placeholder="Ex. Suivi de ma commande"/>
+          <label>Message</label>
+          <textarea name="message" rows="4" placeholder="Votre message..."></textarea>
+          <button class="btn full" type="submit">Envoyer le message</button>
+        </form>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

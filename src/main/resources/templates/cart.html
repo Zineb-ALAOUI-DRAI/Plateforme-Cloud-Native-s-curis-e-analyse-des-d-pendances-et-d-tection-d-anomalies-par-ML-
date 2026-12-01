@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mon panier — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="section-head"><h2>🛒 Mon panier</h2></div>
+
+      <div class="panel" th:if="${items.isEmpty()}">
+        Votre panier est vide. <a href="/">Continuer mes achats →</a>
+      </div>
+
+      <div th:unless="${items.isEmpty()}">
+        <div class="panel">
+          <table>
+            <tr><th>Produit</th><th>Prix</th><th>Qté</th><th>Total</th><th></th></tr>
+            <tr th:each="i : ${items}">
+              <td th:text="${i.name}">Produit</td>
+              <td><span th:text="${i.price}">0</span> MAD</td>
+              <td th:text="${i.quantity}">1</td>
+              <td><b><span th:text="${i.lineTotal}">0</span> MAD</b></td>
+              <td>
+                <form method="post" action="/cart/remove">
+                  <input type="hidden" name="productId" th:value="${i.productId}"/>
+                  <button class="btn ghost sm" type="submit">✕</button>
+                </form>
+              </td>
+            </tr>
+          </table>
+          <div style="text-align:right; margin-top:1rem; font-size:1.3rem">
+            <div style="font-size:.88rem;color:#64748b">Sous-total : <span th:text="${quote.subtotal}">0</span> MAD</div>
+            <div th:if="${quote.discount > 0}" style="font-size:.88rem;color:#2f9e57">Remises : −<span th:text="${quote.discount}">0</span> MAD</div>
+            <div style="font-size:.88rem;color:#64748b">Livraison estimée : <span th:text="${quote.shipping}">0</span> MAD</div>
+            Total : <b style="color:#2563eb"><span th:text="${quote.total}">0</span> MAD</b>
+          </div>
+        </div>
+
+        <div class="panel" style="max-width:480px">
+          <h3 style="margin-top:0">🏷️ Code promotionnel</h3>
+          <p class="hint" th:if="${param.coupon != null and param.coupon[0] == 'applied'}">Le code est appliqué au total de votre commande.</p>
+          <p class="alert" th:if="${param.coupon != null and param.coupon[0] == 'invalid'}">Code invalide, inactif ou montant minimum non atteint.</p>
+          <div th:if="${quote.couponApplied}" style="display:flex;align-items:center;gap:.6rem">
+            <span class="pill" th:text="${quote.couponCode} + ' · −' + ${quote.couponPercent} + '%'">CODE</span>
+            <form method="post" action="/cart/coupon/remove"><button class="btn ghost sm" type="submit">Retirer</button></form>
+          </div>
+          <form th:unless="${quote.couponApplied}" method="post" action="/cart/coupon" style="display:flex;gap:.5rem;align-items:end">
+            <div style="flex:1"><label>Code</label><input name="code" placeholder="Ex. BIENVENUE10" style="margin-bottom:0;text-transform:uppercase"/></div>
+            <button class="btn" type="submit">Appliquer</button>
+          </form>
+        </div>
+
+        <div style="display:flex; gap:.7rem; justify-content:flex-end">
+          <form method="post" action="/cart/clear"><button class="btn ghost" type="submit">Vider le panier</button></form>
+          <a class="btn ghost" href="/account/mobile-sync">Synchroniser depuis mobile</a>
+          <a class="btn" href="/checkout">Commander →</a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

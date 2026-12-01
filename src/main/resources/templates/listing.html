@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="${title} + ' — VulnShop'">Catégorie</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="section-head"><h2 th:text="${title}">Catégorie</h2></div>
+      <div class="grid" th:if="${!products.isEmpty()}">
+        <div th:each="p : ${products}">
+          <div th:replace="~{fragments :: productcard(${p})}"></div>
+        </div>
+      </div>
+      <div class="panel" th:if="${products.isEmpty()}">Aucun produit trouvé.</div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

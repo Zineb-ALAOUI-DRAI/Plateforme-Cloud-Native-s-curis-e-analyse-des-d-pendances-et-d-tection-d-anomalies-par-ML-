@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Commande — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="section-head"><h2>🧾 Récapitulatif de la commande</h2></div>
+
+      <div class="panel">
+        <table>
+          <tr><th>Produit</th><th>Qté</th><th>Prix unitaire</th><th>Total</th></tr>
+          <tr th:each="i : ${items}">
+            <td th:text="${i.name}">Produit</td>
+            <td th:text="${i.quantity}">1</td>
+            <td><span th:text="${i.price}">0</span> MAD</td>
+            <td><b><span th:text="${i.lineTotal}">0</span> MAD</b></td>
+          </tr>
+        </table>
+        <div style="text-align:right; margin-top:1rem; font-size:1.2rem">
+          <div style="font-size:.88rem;color:#64748b">Sous-total : <span th:text="${quote.subtotal}">0</span> MAD · Livraison : <span th:text="${quote.shipping}">0</span> MAD</div>
+          <div th:if="${quote.discount > 0}" style="font-size:.88rem;color:#2f9e57">Remises appliquées : −<span th:text="${quote.discount}">0</span> MAD</div>
+          Total à payer : <b style="color:#2563eb"><span th:text="${quote.total}">0</span> MAD</b>
+        </div>
+      </div>
+
+      <div class="panel" style="max-width:480px">
+        <h3>Vos informations</h3>
+        <form method="post" action="/checkout/confirm">
+          <label>Nom complet</label>
+          <input type="text" name="customerName" placeholder="Ex. Zineb Alaoui"/>
+          <label>Adresse de livraison</label>
+          <input type="text" name="address" placeholder="Casablanca..."/>
+          <button class="btn full" type="submit">Procéder au paiement →</button>
+        </form>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

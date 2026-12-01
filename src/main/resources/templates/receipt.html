@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Reçu — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="panel" style="background:linear-gradient(135deg,#ecfdf5,#eff6ff);border:1px solid #bbf7d0;max-width:640px">
+        <h2 style="color:#16a34a;margin:.2rem 0">✅ Paiement confirmé</h2>
+        <p style="color:#64748b">Merci pour votre commande ! Un reçu a été généré.</p>
+      </div>
+
+      <div class="receipt">
+        <div class="head">
+          <div><b style="font-size:1.2rem">🛍️ VulnShop</b><br/>
+               <span style="color:#64748b;font-size:.85rem">Casablanca, Maroc</span></div>
+          <div style="text-align:right">
+            <div>Réf : <b th:text="${ref}">CMD-000</b></div>
+            <div style="color:#64748b;font-size:.85rem" th:text="${date}">date</div>
+          </div>
+        </div>
+
+        <p>Client : <b th:text="${customer}">—</b></p>
+        <table>
+          <tr><th>Produit</th><th>Qté</th><th>Total</th></tr>
+          <tr th:each="l : ${lines}">
+            <td th:text="${l.productName}">Produit</td>
+            <td th:text="${l.quantity}">1</td>
+            <td><span th:text="${l.total}">0</span> MAD</td>
+          </tr>
+        </table>
+        <p class="total-row" style="text-align:right; margin-top:1rem">
+          Total payé : <span th:text="${total}">0</span> MAD
+        </p>
+
+        <div style="display:flex; gap:.7rem; margin-top:1rem">
+          <a class="btn" th:href="@{'/receipt/' + ${ref} + '/download'}">⬇️ Télécharger le reçu</a>
+          <a class="btn ghost" href="/">Continuer mes achats</a>
+        </div>
+      </div>
+
+      <div class="panel" style="max-width:640px; margin-top:1rem">
+        💬 <b>Donnez votre avis</b> — rendez-vous sur la page de chaque produit acheté pour
+        laisser une note et un commentaire. Vos avis apparaissent ensuite sur la boutique.
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

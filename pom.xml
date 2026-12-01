@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      =========================================================================
+      VulnShop — application e-commerce VOLONTAIREMENT VULNÉRABLE
+      Projet "Plateforme Cloud-Native sécurisée" — axe ANALYSE DES DÉPENDANCES
+      (hack & fix) + DevSecOps. LAB ISOLÉ UNIQUEMENT.
+      =========================================================================
+      Parent Spring Boot ancien + dépendances épinglées anciennes = OWASP
+      Dependency-Check / Trivy remontent de nombreuses CVE réelles.
+      Lancer l'analyse :  mvn verify         (échoue si CVSS >= 7)
+                     ou   mvn org.owasp:dependency-check-maven:check
+      Phase FIX : profil 'fixed' (en bas) qui remonte toutes les versions.
+      Voir docs/dependency-analysis.md pour le mapping CVE.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.7.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.vulnshop</groupId>
+    <artifactId>vulnshop</artifactId>
+    <version>1.0.0</version>
+    <name>vulnshop</name>
+    <description>E-commerce volontairement vulnérable (lab hack and fix)</description>
+
+    <properties>
+        <java.version>17</java.version>
+
+        <!-- ===== Versions ANCIENNES volontaires (A06 — composants vulnérables) =====
+             Chaque ligne = une (ou plusieurs) CVE détectée(s) par Dependency-Check.
+             Détail dans docs/dependency-analysis.md -->
+        <snakeyaml.version>1.30</snakeyaml.version>              <!-- CVE-2022-1471 (RCE) -->
+        <commons-text.version>1.9</commons-text.version>        <!-- CVE-2022-42889 Text4Shell -->
+        <commons-collections.version>3.2.1</commons-collections.version> <!-- CVE-2015-7501 gadget -->
+        <commons-fileupload.version>1.3.1</commons-fileupload.version>   <!-- CVE-2016-1000031 RCE -->
+        <log4j.version>2.14.1</log4j.version>                   <!-- CVE-2021-44228 Log4Shell -->
+        <xstream.version>1.4.5</xstream.version>                <!-- CVE-2013-7285 + deser RCE -->
+        <jackson.version>2.13.2</jackson.version>               <!-- CVE-2022-42003/42004 -->
+        <mysql.version>8.0.11</mysql.version>                   <!-- CVE-2019-2692 etc. -->
+        <bouncycastle.version>1.64</bouncycastle.version>       <!-- CVE-2020-15522 / 28052 -->
+        <fastjson.version>1.2.24</fastjson.version>
+        <guava.version>24.1.1-jre</guava.version>
+        <beanutils.version>1.9.3</beanutils.version>
+        <dom4j.version>2.1.1</dom4j.version>
+        <log4j2.version>2.14.1</log4j2.version>
+        <groovy.version>3.0.9</groovy.version>                  <!-- CVE-2020-17521 + eval RCE -->
+        <mvel.version>2.4.4.Final</mvel.version>                <!-- MVEL eval RCE -->
+        <jsonsmart.version>2.3</jsonsmart.version>              <!-- CVE-2021-31684 DoS -->
+        <commons-compress.version>1.20</commons-compress.version> <!-- CVE-2021-35515 + Zip Slip -->
+        <ognl.version>3.1.12</ognl.version>                     <!-- OGNL injection RCE -->
+        <jxpath.version>1.3</jxpath.version>                    <!-- CVE-2022-41852 RCE -->
+        <velocity.version>2.2</velocity.version>                <!-- SSTI RCE -->
+    </properties>
+
+    <dependencies>
+        <!-- ===== Socle Spring Boot ===== -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId> <!-- BCrypt pour la version FIX de A02 -->
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- Log4j2 comme backend de logs (Log4Shell reellement declenchable) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-log4j2</artifactId>
+        </dependency>
+
+        <!-- ===== Dépendances VULNÉRABLES épinglées (A06) — réalistes pour un e-commerce =====
+             Elles sont réellement utilisées par les leçons :
+             - commons-fileupload : upload d'images produit
+             - xstream            : export/import XML de commandes (lié à A08 désérialisation)
+             - commons-text       : moteur de "templates" de description produit (Text4Shell)
+             - bouncycastle       : chiffrement (leçon A02)
+             - jackson-databind   : (dé)sérialisation JSON de l'API
+             - mysql-connector    : driver de la BD de production (l'app tourne sur H2 en lab)
+             - log4j-core         : présent au classpath (démo Log4Shell / inventaire SCA)
+        -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <version>${snakeyaml.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-text</artifactId>
+            <version>${commons-text.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-collections</groupId>
+            <artifactId>commons-collections</artifactId>
+            <version>${commons-collections.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-fileupload</groupId>
+            <artifactId>commons-fileupload</artifactId>
+            <version>${commons-fileupload.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.thoughtworks.xstream</groupId>
+            <artifactId>xstream</artifactId>
+            <version>${xstream.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>${log4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>${mysql.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk15on</artifactId>
+            <version>${bouncycastle.version}</version>
+        </dependency>
+        <!-- ===== Dependances vulnerables AJOUTEES (reellement utilisees) ===== -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>fastjson</artifactId>
+            <version>${fastjson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>${guava.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-beanutils</groupId>
+            <artifactId>commons-beanutils</artifactId>
+            <version>${beanutils.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.dom4j</groupId>
+            <artifactId>dom4j</artifactId>
+            <version>${dom4j.version}</version>
+        </dependency>
+
+        <!-- ===== Dependances supply-chain cablees a des sinks /api/lib ===== -->
+        <dependency>
+            <groupId>org.codehaus.groovy</groupId>
+            <artifactId>groovy</artifactId>
+            <version>${groovy.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.mvel</groupId>
+            <artifactId>mvel2</artifactId>
+            <version>${mvel.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.minidev</groupId>
+            <artifactId>json-smart</artifactId>
+            <version>${jsonsmart.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-compress</artifactId>
+            <version>${commons-compress.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>ognl</groupId>
+            <artifactId>ognl</artifactId>
+            <version>${ognl.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>commons-jxpath</groupId>
+            <artifactId>commons-jxpath</artifactId>
+            <version>${jxpath.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.velocity</groupId>
+            <artifactId>velocity-engine-core</artifactId>
+            <version>${velocity.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+
+            <!-- ===== OWASP Dependency-Check (SCA) — cœur de l'axe "analyse des dépendances" =====
+                 mvn verify  -> génère les rapports HTML/JSON/SARIF et ÉCHOUE si CVSS >= 7.
+                 Rapports dans target/ (dependency-check-report.html). -->
+            <plugin>
+                <groupId>org.owasp</groupId>
+                <artifactId>dependency-check-maven</artifactId>
+                <version>9.2.0</version>
+                <configuration>
+                    <failBuildOnCVSS>7</failBuildOnCVSS>
+                    <formats>
+                        <format>HTML</format>
+                        <format>JSON</format>
+                        <format>SARIF</format>
+                    </formats>
+                    <!-- Mettre une clé API NVD pour accélérer (optionnel) :
+                    <nvdApiKey>${env.NVD_API_KEY}</nvdApiKey> -->
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals><goal>check</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <!-- mvn -Pfixed clean verify  → versions corrigées (phase FIX, 0 CVE HIGH/CRITICAL visé). -->
+    <profiles>
+        <profile>
+            <id>fixed</id>
+            <properties>
+                <snakeyaml.version>2.2</snakeyaml.version>
+                <commons-text.version>1.11.0</commons-text.version>
+                <commons-collections.version>3.2.2</commons-collections.version>
+                <commons-fileupload.version>1.5</commons-fileupload.version>
+                <log4j.version>2.23.1</log4j.version>
+                <xstream.version>1.4.20</xstream.version>
+                <jackson.version>2.15.4</jackson.version>
+                <mysql.version>8.0.33</mysql.version>
+                <bouncycastle.version>1.78</bouncycastle.version>
+                <fastjson.version>1.2.83</fastjson.version>
+                <guava.version>32.1.3-jre</guava.version>
+                <beanutils.version>1.9.4</beanutils.version>
+                <dom4j.version>2.1.4</dom4j.version>
+                <log4j2.version>2.23.1</log4j2.version>
+                <groovy.version>3.0.21</groovy.version>
+                <mvel.version>2.5.2.Final</mvel.version>
+                <jsonsmart.version>2.5.0</jsonsmart.version>
+                <commons-compress.version>1.26.0</commons-compress.version>
+                <ognl.version>3.3.4</ognl.version>
+                <jxpath.version>1.3</jxpath.version>
+                <velocity.version>2.3</velocity.version>
+            </properties>
+        </profile>
+    </profiles>
+</project>

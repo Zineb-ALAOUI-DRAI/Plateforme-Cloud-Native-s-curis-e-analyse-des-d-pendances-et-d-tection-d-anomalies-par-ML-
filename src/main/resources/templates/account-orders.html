@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mes commandes — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="section-head"><h2>📦 Mes commandes</h2></div>
+
+      <div class="panel" th:if="${orders.isEmpty()}">
+        Aucune commande pour l'instant. <a href="/">Continuer mes achats →</a>
+      </div>
+
+      <div class="panel" th:unless="${orders.isEmpty()}">
+        <div class="table-wrap">
+          <table>
+            <tr><th>#</th><th>Référence</th><th>Produit</th><th>Qté</th><th>Total</th><th>Statut</th><th>Date</th><th></th></tr>
+            <tr th:each="o : ${orders}">
+              <td th:text="${o.id}">1</td>
+              <td class="mono" th:text="${o.orderRef}">CMD</td>
+              <td th:text="${o.productName}">Produit</td>
+              <td th:text="${o.quantity}">1</td>
+              <td><b><span th:text="${o.total}">0</span> MAD</b></td>
+              <td th:text="${o.status}">PAYÉ</td>
+              <td th:text="${o.createdAt}">date</td>
+              <td><a class="btn ghost sm" th:href="@{'/account/order/' + ${o.id}}">Voir</a></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

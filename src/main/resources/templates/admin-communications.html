@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Communication client — VulnShop</title><link rel="stylesheet" th:href="@{/css/style.css}"/></head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout"><div th:replace="~{fragments :: sidebar}"></div><main class="main">
+    <p class="crumb"><a href="/admin">← Administration</a></p>
+    <div class="section-head"><div><h2>✉️ Communication client</h2><p class="hint">Prévisualisez l'e-mail de confirmation de commande.</p></div></div>
+    <section class="panel" style="max-width:760px">
+      <form action="/admin/email/publish" method="post" data-async-form data-result="#email-result">
+        <label>Modèle d'e-mail</label>
+        <textarea name="template" rows="10">Bonjour $customer,
+
+Votre commande $orderId est en préparation.
+
+Merci pour votre confiance,
+L'équipe VulnShop</textarea>
+        <button class="btn" type="submit">Enregistrer le modèle</button>
+      </form>
+      <pre class="api-result" id="email-result" hidden></pre>
+      <form action="/admin/email/preview" method="post" data-async-form data-result="#email-preview-result" style="margin-top:1.2rem">
+        <input type="hidden" name="template" value="Bonjour $customer, votre commande $orderId est en préparation."/>
+        <button class="btn ghost" type="submit">Voir un aperçu avec les données de test</button>
+      </form>
+      <pre class="api-result" id="email-preview-result" hidden></pre>
+    </section>
+  </main></div>
+  <div th:replace="~{fragments :: footer}"></div><script src="/js/async-forms.js"></script>
+</body>
+</html>

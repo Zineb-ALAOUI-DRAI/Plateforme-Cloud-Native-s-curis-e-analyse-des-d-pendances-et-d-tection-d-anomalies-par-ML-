@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Messages — Admin VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="section-head"><h2>✉️ Boîte de réception — support</h2></div>
+
+      <div class="panel" th:if="${messages.isEmpty()}">Aucun message pour l'instant.</div>
+
+      <div class="panel" th:each="m : ${messages}">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <b th:text="${m['subject']}">Sujet</b>
+          <span class="hint" th:text="${m['created_at']}">date</span>
+        </div>
+        <div class="hint" style="margin:.2rem 0 .6rem">
+          De : <span th:text="${m['name']}">Nom</span> &lt;<span th:text="${m['email']}">email</span>&gt;
+        </div>
+        <!-- A05:2025 XSS stocké : message rendu brut (th:utext). Déposé via /contact (public). -->
+        <div th:utext="${m['message']}">message</div>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

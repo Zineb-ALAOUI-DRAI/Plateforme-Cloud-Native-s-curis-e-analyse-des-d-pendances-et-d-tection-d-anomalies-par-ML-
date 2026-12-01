@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Catalogue & paramètres — VulnShop</title><link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout"><div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <p class="crumb"><a href="/admin">← Administration</a></p>
+      <div class="section-head"><div><h2>📚 Catalogue &amp; paramètres</h2><p class="hint">Importez les données de la boutique et contrôlez leur rendu.</p></div></div>
+      <div class="feature-grid">
+        <section class="panel feature-card">
+          <h3>Paramètres boutique</h3><p class="hint">Le message publié apparaît dans la barre supérieure après actualisation.</p>
+          <form action="/admin/settings/import" method="post" data-async-form data-result="#settings-result">
+            <label>Configuration YAML</label><textarea name="config" rows="6">store_announcement: Livraison offerte dès 3 000 MAD
+promotion_rule: subtotal >= 5000 ? 5 : 0
+shipping_rule: subtotal >= 3000 ? 0 : weight * 20</textarea>
+            <button class="btn" type="submit">Enregistrer la configuration</button>
+          </form><pre class="api-result" id="settings-result" hidden></pre>
+        </section>
+        <section class="panel feature-card">
+          <h3>Import catalogue</h3>
+          <form action="/admin/catalog/import" method="post" data-async-form data-result="#catalog-result">
+            <label>Données JSON</label><textarea name="data" rows="6">{"products":[{"name":"Produit démo","description":"Import fournisseur","price":999,"stock":5,"category":"ACCESSOIRES"}]}</textarea>
+            <button class="btn" type="submit">Ajouter au catalogue</button>
+          </form><pre class="api-result" id="catalog-result" hidden></pre>
+        </section>
+        <section class="panel feature-card">
+          <h3>Images du catalogue</h3><p class="hint">Importez une archive ZIP ; nommez les fichiers <code>product-12.jpg</code> pour affecter l'image au produit 12.</p>
+          <form action="/admin/catalog/import-images" method="post" enctype="multipart/form-data" data-async-form data-result="#images-result">
+            <label>Archive ZIP</label><input type="file" name="archive" accept=".zip" required/>
+            <button class="btn" type="submit">Importer les images</button>
+          </form><pre class="api-result" id="images-result" hidden></pre>
+        </section>
+        <section class="panel feature-card">
+          <h3>Recherche avancée</h3><p class="hint">Vérifiez un filtre de catalogue avant de le partager.</p>
+          <form action="/search/advanced" method="get" data-async-form data-result="#advanced-search-result">
+            <label>Filtre</label><input name="filter" value="/" required/>
+            <button class="btn ghost" type="submit">Tester le filtre</button>
+          </form><pre class="api-result" id="advanced-search-result" hidden></pre>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div><script src="/js/async-forms.js"></script>
+</body>
+</html>

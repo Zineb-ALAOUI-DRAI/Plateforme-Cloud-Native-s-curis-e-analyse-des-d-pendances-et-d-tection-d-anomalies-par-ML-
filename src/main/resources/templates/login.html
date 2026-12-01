@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Connexion — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+
+  <div class="auth">
+    <div class="panel">
+      <h2 style="margin-top:0">Connexion</h2>
+      <p class="hint">Accédez à votre compte client ou à l'espace administrateur.</p>
+
+      <div class="info" th:if="${info}" th:text="${info}">Info</div>
+      <div class="alert" th:if="${message}" th:text="${message}">Erreur</div>
+
+      <form method="post" action="/login">
+        <input type="hidden" name="next" th:value="${next}"/>
+        <label>Nom d'utilisateur</label>
+        <input type="text" name="username" autofocus/>
+        <label>Mot de passe</label>
+        <input type="password" name="password"/>
+        <button class="btn full" type="submit">Se connecter</button>
+      </form>
+
+      <p class="hint" style="margin-top:1rem">
+        Pas encore de compte ? <a th:href="@{/register(next=${next})}">Créer un compte</a>
+      </p>
+
+      <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--line)">
+        <p class="hint"><b>Comptes de démonstration</b></p>
+        <p class="hint">👤 Client : <code>zineb</code> / <code>password1</code></p>
+        <p class="hint">🛠️ Admin : <code>admin</code> / <code>admin123</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

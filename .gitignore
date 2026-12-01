@@ -1,0 +1,22 @@
+# ===== Build Maven =====
+target/
+*.iml
+
+# ===== IDE =====
+.idea/
+.vscode/
+
+# ===== Logs / secrets (NE JAMAIS committer de secrets) =====
+*.log
+.env
+.env.*
+!.env.example
+
+# ===== Base H2 locale & artefacts d'exécution (état runtime, pas du code) =====
+*.mv.db
+*.lock.db
+uploads/
+
+# ===== Sauvegardes locales =====
+*.bak
+pom.xml.bak*

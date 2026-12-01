@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Paiement — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="section-head"><h2>💳 Paiement sécurisé</h2></div>
+
+      <div class="panel" style="max-width:480px">
+        <div style="background:linear-gradient(120deg,#2563eb,#7c3aed);color:#fff;border-radius:12px;
+                    padding:1.2rem;margin-bottom:1rem">
+          <div style="font-size:.8rem;opacity:.85">Montant à régler</div>
+          <div style="font-size:1.8rem;font-weight:800"><span th:text="${total}">0</span> MAD</div>
+          <div style="font-size:.85rem" th:if="${customerName}">Client : <span th:text="${customerName}">—</span></div>
+        </div>
+
+        <p class="pill">🔒 Paiement simulé — aucune donnée de carte n'est enregistrée</p>
+
+        <form method="post" action="/payment/process" style="margin-top:1rem">
+          <label>Titulaire de la carte</label>
+          <input type="text" name="cardName" placeholder="Nom sur la carte"/>
+          <label>Numéro de carte</label>
+          <input type="text" name="cardNumber" placeholder="4242 4242 4242 4242" maxlength="19"/>
+          <div style="display:flex; gap:.8rem">
+            <div style="flex:1"><label>Expiration</label><input type="text" name="expiry" placeholder="MM/AA"/></div>
+            <div style="flex:1"><label>CVV</label><input type="text" name="cvv" placeholder="123" maxlength="4"/></div>
+          </div>
+          <button class="btn ghost full" type="button" id="tokenize-card" style="margin-bottom:.7rem">Vérifier la carte</button>
+          <pre class="api-result" id="token-result" hidden></pre>
+          <button class="btn full" type="submit">Payer <span th:text="${total}">0</span> MAD</button>
+        </form>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+  <script>
+    document.getElementById('tokenize-card').addEventListener('click', async () => {
+      const card = document.querySelector('input[name="cardNumber"]').value;
+      const output = document.getElementById('token-result');
+      output.hidden = false;
+      output.textContent = 'Vérification en cours…';
+      try {
+        const response = await fetch('/account/card/tokenize', {
+          method: 'POST', credentials: 'same-origin',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: new URLSearchParams({card})
+        });
+        output.textContent = `HTTP ${response.status}\n${JSON.stringify(await response.json(), null, 2)}`;
+      } catch (error) { output.textContent = `Erreur réseau : ${error.message}`; }
+    });
+  </script>
+</body>
+</html>

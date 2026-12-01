@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mon compte — VulnShop</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout">
+    <div th:replace="~{fragments :: sidebar}"></div>
+    <main class="main">
+      <div class="section-head"><h2>👤 Mon compte</h2></div>
+
+      <div class="panel">
+        <div class="acct-head">
+          <img class="avatar-lg" th:if="${me != null and me['avatar_url'] != null and me['avatar_url'] != ''}"
+               th:src="${me['avatar_url']}" alt="avatar"/>
+          <div class="avatar-lg" th:unless="${me != null and me['avatar_url'] != null and me['avatar_url'] != ''}"
+               style="display:grid;place-items:center;font-size:2rem;color:var(--primary)"
+               th:text="${me != null ? #strings.substring(me['display_name'],0,1).toUpperCase() : 'U'}">U</div>
+          <div>
+            <h2 style="margin:0" th:text="${me != null ? me['display_name'] : session.authUser}">Nom</h2>
+            <div style="color:var(--muted)" th:text="${me != null ? me['email'] : ''}">email</div>
+            <span class="badge-role" th:classappend="${session.authRole == 'ADMIN'} ? ' admin' : ''"
+                  th:text="${session.authRole}">USER</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="panel stat-mini"><div class="n" th:text="${orders.size()}">0</div><div class="l">Articles commandés</div></div>
+        <div class="panel stat-mini"><div class="n" th:text="${me != null ? me['created_at'] : '—'}">—</div><div class="l">Membre depuis</div></div>
+        <div class="panel stat-mini"><div class="n">🔒</div><div class="l">Compte sécurisé (lab)</div></div>
+      </div>
+
+      <div class="section-head"><h2>📦 Mes dernières commandes</h2><a href="/account/orders">Voir tout →</a></div>
+      <div class="panel" th:if="${orders.isEmpty()}">
+        Vous n'avez pas encore de commande. <a href="/">Découvrir la boutique →</a>
+      </div>
+      <div class="panel" th:unless="${orders.isEmpty()}">
+        <table>
+          <tr><th>#</th><th>Réf.</th><th>Produit</th><th>Qté</th><th>Total</th><th>Statut</th><th></th></tr>
+          <tr th:each="o : ${orders}">
+            <td th:text="${o.id}">1</td>
+            <td class="mono" th:text="${o.orderRef}">CMD</td>
+            <td th:text="${o.productName}">Produit</td>
+            <td th:text="${o.quantity}">1</td>
+            <td><b><span th:text="${o.total}">0</span> MAD</b></td>
+            <td th:text="${o.status}">PAYÉ</td>
+            <td><a class="btn ghost sm" th:href="@{'/account/order/' + ${o.id}}">Détails</a></td>
+          </tr>
+        </table>
+      </div>
+    </main>
+  </div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

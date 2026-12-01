@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Promotions & livraison — VulnShop</title><link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout"><div th:replace="~{fragments :: sidebar}"></div><main class="main">
+    <p class="crumb"><a href="/admin">← Administration</a></p>
+    <div class="section-head"><div><h2>🏷️ Promotions &amp; livraison</h2><p class="hint">Publiez des offres réellement appliquées au panier et au paiement.</p></div></div>
+
+    <div class="feature-grid">
+      <section class="panel feature-card">
+        <h3>Créer un code promotionnel</h3>
+        <form method="post" action="/admin/coupons/create">
+          <label>Code</label><input name="code" placeholder="BIENVENUE10" required style="text-transform:uppercase"/>
+          <label>Libellé client</label><input name="label" placeholder="-10 % dès 1 000 MAD" required/>
+          <div style="display:flex;gap:.7rem"><div style="flex:1"><label>Remise (%)</label><input type="number" name="discountPercent" min="1" max="90" step="1" value="10" required/></div>
+          <div style="flex:1"><label>Minimum (MAD)</label><input type="number" name="minimumAmount" min="0" step="1" value="1000"/></div></div>
+          <button class="btn" type="submit">Publier le coupon</button>
+        </form>
+      </section>
+
+      <section class="panel feature-card">
+        <h3>Règles automatiques</h3>
+        <form method="post" action="/admin/pricing/publish">
+          <label>Remise automatique</label><input name="promotionRule" th:value="${promotionRule}" required/>
+          <p class="hint">Variable disponible : <code>subtotal</code>.</p>
+          <label>Frais de livraison</label><input name="shippingRule" th:value="${shippingRule}" required/>
+          <p class="hint">Variables disponibles : <code>weight</code>, <code>subtotal</code>.</p>
+          <button class="btn" type="submit">Publier les règles</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="section-head"><h2>Codes publiés</h2></div>
+    <div class="panel table-wrap">
+      <table><tr><th>Code</th><th>Libellé</th><th>Remise</th><th>Minimum</th><th>État</th><th></th></tr>
+        <tr th:each="coupon : ${coupons}">
+          <td><b th:text="${coupon.CODE}">CODE</b></td><td th:text="${coupon.LABEL}">Libellé</td>
+          <td th:text="${coupon.DISCOUNT_PERCENT} + '%'"></td><td th:text="${coupon.MINIMUM_AMOUNT} + ' MAD'"></td>
+          <td><span class="pill" th:text="${coupon.ACTIVE} ? 'Actif' : 'Désactivé'"></span></td>
+          <td><form method="post" action="/admin/coupons/toggle"><input type="hidden" name="id" th:value="${coupon.ID}"/><button class="btn ghost sm" type="submit" th:text="${coupon.ACTIVE} ? 'Désactiver' : 'Activer'"></button></form></td>
+        </tr>
+      </table>
+    </div>
+  </main></div>
+  <div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

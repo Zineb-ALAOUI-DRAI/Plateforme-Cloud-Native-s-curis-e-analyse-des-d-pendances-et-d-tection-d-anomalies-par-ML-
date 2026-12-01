@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Transfert de commandes — VulnShop</title><link rel="stylesheet" th:href="@{/css/style.css}"/></head>
+<body>
+  <div th:replace="~{fragments :: navbar}"></div>
+  <div class="layout"><div th:replace="~{fragments :: sidebar}"></div><main class="main">
+    <p class="crumb"><a href="/admin">← Administration</a></p>
+    <div class="section-head"><div><h2>🔄 Transfert de commandes</h2><p class="hint">Exportez, validez et importez les données échangées avec les outils internes.</p></div></div>
+    <div class="feature-grid">
+      <section class="panel feature-card">
+        <h3>Export XML</h3><p class="hint">Téléchargez le flux de commandes actuel.</p>
+        <a class="btn" href="/api/orders/xml/export" target="_blank" rel="noopener">Exporter les commandes</a>
+      </section>
+      <section class="panel feature-card">
+        <h3>Import XML</h3>
+        <form action="/api/orders/xml/import" method="post" data-async-form data-body="raw" data-content-type="application/xml" data-result="#xml-import-result">
+          <label>Document XML</label><textarea name="payload" rows="6"><order><id>1</id><status>NEW</status></order></textarea>
+          <button class="btn" type="submit">Importer le document</button>
+        </form><pre class="api-result" id="xml-import-result" hidden></pre>
+      </section>
+      <section class="panel feature-card">
+        <h3>Vérifier le format XML</h3>
+        <form action="/api/orders/xml/parse" method="post" data-async-form data-body="raw" data-content-type="text/plain" data-result="#xml-parse-result">
+          <label>Document XML</label><textarea name="payload" rows="6"><order><id>1</id></order></textarea>
+          <button class="btn ghost" type="submit">Vérifier le document</button>
+        </form><pre class="api-result" id="xml-parse-result" hidden></pre>
+      </section>
+      <section class="panel feature-card">
+        <h3>Export binaire</h3>
+        <form action="/api/orders/export/1" method="get" data-async-form data-result="#binary-export-result">
+          <button class="btn ghost" type="submit">Obtenir l'export de la commande 1</button>
+        </form><pre class="api-result" id="binary-export-result" hidden></pre>
+      </section>
+      <section class="panel feature-card feature-wide">
+        <h3>Importer un transfert binaire</h3><p class="hint">Collez la valeur <code>data</code> reçue lors de l'export.</p>
+        <form action="/api/orders/import/vuln" method="post" data-async-form data-result="#binary-import-result">
+          <label>Données Base64</label><textarea name="data" rows="4" placeholder="Valeur data de l'export"></textarea>
+          <button class="btn" type="submit">Importer le transfert</button>
+        </form><pre class="api-result" id="binary-import-result" hidden></pre>
+      </section>
+    </div>
+  </main></div>
+  <div th:replace="~{fragments :: footer}"></div><script src="/js/async-forms.js"></script>
+</body>
+</html>

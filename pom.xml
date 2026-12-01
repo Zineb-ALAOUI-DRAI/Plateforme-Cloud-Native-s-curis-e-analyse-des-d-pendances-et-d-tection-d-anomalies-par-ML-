@@ -248,6 +248,25 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Les dépendances vulnérables sont de l'ère Java 8 (MVEL 2.4.4, XStream 1.4.5…).
+                         Sur un JDK récent (17+), leur accès réflexif aux internes du JDK est bloqué par
+                         le module system (ex. MVEL : "Could not initialize class MVELInterpretedRuntime").
+                         On rouvre les packages nécessaires pour que les démos d'exploitation s'exécutent.
+                         S'applique à `mvn spring-boot:run`. -->
+                    <jvmArguments>
+                        --add-opens=java.base/java.lang=ALL-UNNAMED
+                        --add-opens=java.base/java.lang.reflect=ALL-UNNAMED
+                        --add-opens=java.base/java.lang.invoke=ALL-UNNAMED
+                        --add-opens=java.base/java.util=ALL-UNNAMED
+                        --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
+                        --add-opens=java.base/java.text=ALL-UNNAMED
+                        --add-opens=java.base/java.io=ALL-UNNAMED
+                        --add-opens=java.base/java.net=ALL-UNNAMED
+                        --add-opens=java.base/java.time=ALL-UNNAMED
+                        --add-opens=java.desktop/java.awt.font=ALL-UNNAMED
+                    </jvmArguments>
+                </configuration>
             </plugin>
 
             <!-- ===== OWASP Dependency-Check (SCA) — cœur de l'axe "analyse des dépendances" =====
@@ -264,8 +283,12 @@
                         <format>JSON</format>
                         <format>SARIF</format>
                     </formats>
-                    <!-- Mettre une clé API NVD pour accélérer (optionnel) :
-                    <nvdApiKey>${env.NVD_API_KEY}</nvdApiKey> -->
+                    <!-- Clé API NVD (GRATUITE, ~1 min à obtenir). SANS elle, l'API NVD renvoie
+                         403/404 et la base ne se télécharge pas (NoDataException). Définir la
+                         variable d'environnement NVD_API_KEY AVANT `mvn verify`.
+                         cf. reports/SCA-setup.md -->
+                    <nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
+                    <nvdValidForHours>168</nvdValidForHours>
                 </configuration>
                 <executions>
                     <execution>

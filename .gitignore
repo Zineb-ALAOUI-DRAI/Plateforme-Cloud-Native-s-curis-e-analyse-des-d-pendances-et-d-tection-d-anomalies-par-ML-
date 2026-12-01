@@ -20,3 +20,6 @@ uploads/
 # ===== Sauvegardes locales =====
 *.bak
 pom.xml.bak*
+
+# Fichiers temporaires Office/Word
+~$*

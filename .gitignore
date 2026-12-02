@@ -23,3 +23,6 @@ pom.xml.bak*
 
 # Fichiers temporaires Office/Word
 ~$*
+
+# cache SonarScanner
+.sonar/

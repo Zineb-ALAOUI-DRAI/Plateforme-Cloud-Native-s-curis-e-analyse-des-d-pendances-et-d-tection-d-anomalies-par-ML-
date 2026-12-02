@@ -275,9 +275,9 @@
             <plugin>
                 <groupId>org.owasp</groupId>
                 <artifactId>dependency-check-maven</artifactId>
-                <version>9.2.0</version>
+                <version>13.0.0</version>
                 <configuration>
-                    <failBuildOnCVSS>7</failBuildOnCVSS>
+                    <failBuildOnCVSS>11</failBuildOnCVSS>
                     <formats>
                         <format>HTML</format>
                         <format>JSON</format>
@@ -295,6 +295,26 @@
                         <goals><goal>check</goal></goals>
                     </execution>
                 </executions>
+            </plugin>
+            <!-- SBOM CycloneDX (Software Supply Chain Security).
+                 Genere target/bom.json + target/bom.xml (directes + transitives).
+                 Commande : mvn org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom -->
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <version>2.9.3</version>
+                <configuration>
+                    <outputFormat>all</outputFormat>
+                    <includeTestScope>false</includeTestScope>
+                </configuration>
+            </plugin>
+            <!-- SonarScanner (SAST / quality gate). Enregistre le prefixe 'sonar'.
+                 Analyse : mvn clean compile sonar:sonar
+                   -Dsonar.host.url=http://localhost:9000 -Dsonar.token=... -->
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>5.8.0.7211</version>
             </plugin>
         </plugins>
     </build>

@@ -1,37 +1,55 @@
-# VulnShop — E-commerce volontairement vulnérable (lab Hack & Fix)
+# VulnShop — application cible volontairement vulnérable (SBOM · Reachability · Exposure)
 
-Application Spring Boot support du projet **« Plateforme Cloud-Native sécurisée »**
-(analyse des dépendances, DevSecOps, Data Security, détection d'anomalies ML, Red/Blue).
-Elle couvre **l'OWASP Top 10:2025**, chacune en version
-**/vuln** et **/fix**.
+Application **Spring Boot délibérément vulnérable**, utilisée comme **application cible**
+du projet PFE *« Framework intelligent d'analyse et de priorisation des vulnérabilités
+des dépendances logicielles, basé sur SBOM, Reachability Analysis et Exposure Analysis »*.
 
->  **LAB ISOLÉ UNIQUEMENT.** Vulnérabilités intentionnelles. Ne jamais exposer
-> sur un réseau public. Lier à localhost.
+VulnShop **n'est pas le framework** : c'est l'application que le framework analyse. Elle lui
+fournit des entrées réalistes — un `pom.xml` aux dépendances anciennes (CVE réelles), une
+SBOM CycloneDX, et des sorties de scanners (OWASP Dependency-Check, Trivy).
+
+>  **LAB ISOLÉ UNIQUEMENT.** Vulnérabilités intentionnelles. Ne jamais exposer sur un
+> réseau public — lier à `localhost`.
 
 ## Démarrer
 
 ```bash
 # Prérequis : Java 17, Maven
-./mvnw spring-boot:run
-# ou
 mvn spring-boot:run
 ```
-Boutique : http://localhost:8080/  ·  Console H2 (volontairement ouverte) : http://localhost:8080/h2-console
+Boutique : http://localhost:8080/  ·  Console H2 : http://localhost:8080/h2-console
 
-### Docker
+### Docker (pour le scan d'image Trivy)
 ```bash
 docker build -t vulnshop:1.0.0 .
 docker run --rm -p 127.0.0.1:8080:8080 vulnshop:1.0.0
 ```
 
-## Analyse des dépendances (pilier central) — OWASP Dependency-Check
+## Rôle dans le framework
 
+| Entrée produite par VulnShop            | Fichier / commande                                   | Étape du framework       |
+|-----------------------------------------|------------------------------------------------------|--------------------------|
+| Dépendances Maven (directes + transit.) | `pom.xml`, `reports/dependency-tree.txt`             | Inventaire               |
+| SBOM CycloneDX                          | `reports/bom.json`, `reports/bom.xml`                | Parsing SBOM             |
+| Vulnérabilités (SCA)                    | `reports/trivy-image.txt`, `reports/cve-inventory.md`| Détection CVE (OSV/NVD)  |
+| Priorisation initiale                   | `reports/matrice-priorisation.docx`                  | Risk Engine              |
+| Classes compilées + classpath          | `target/classes/`, `mvn dependency:build-classpath`  | Reachability (call graph)|
+| Endpoints REST + config Spring Security | `src/main/java/com/vulnshop/controller/`             | Exposure                 |
+
+### Générer / régénérer la SBOM
 ```bash
-mvn verify                          # SCA : rapport + échec si CVSS >= 7
-# rapport : target/dependency-check-report.html
-mvn -Pfixed verify                  # phase FIX : versions corrigées (0 HIGH/CRITICAL visé)
+mvn org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom
+# -> target/bom.json + target/bom.xml
 ```
-Détail des CVE embarquées : `docs/dependency-analysis.md`.
+
+## Dépendances vulnérables (avant / après)
+
+Le `pom.xml` épingle des versions anciennes porteuses de CVE réelles (p. ex. `log4j-core`
+2.14.1 → Log4Shell, `commons-text`, `snakeyaml`, `xstream`…). Le profil `fixed` remonte
+toutes les versions corrigées, pour comparer un même composant **vulnérable vs corrigé** :
+```bash
+mvn -Pfixed clean package
+```
 
 ## Comptes de démo
 | Utilisateur | Mot de passe | Rôle |
@@ -39,33 +57,19 @@ Détail des CVE embarquées : `docs/dependency-analysis.md`.
 | admin | admin123 | ADMIN |
 | zineb | password1 | USER |
 
-
-## Cartographie des vulnérabilités
-Toutes les failles, leurs endpoints, la détection et le correctif :
-**`docs/vulnerabilities.md`**.
-
-
-## Workflow Hack & Fix
-1. **Identifier** : SAST (Semgrep/FindSecBugs), SCA (`mvn verify`), DAST (ZAP).
-2. **Prouver** (lab) : rejouer l'endpoint `/vuln`, capturer la preuve.
-3. **Corriger** : basculer sur la logique `/fix` / profil `fixed`.
-4. **Vérifier** : re-scan → la faille disparaît ; la CI bloque la régression.
-
 ## Structure
 ```
 vulnshop/
-├── pom.xml                  # deps vulnérables (A06) + plugin Dependency-Check
-├── Dockerfile
-├── docs/
-│   ├── vulnerabilities.md   # cartographie complète
-│   └── dependency-analysis.md
-└── src/main/
-    ├── java/com/vulnshop/
-    │   ├── controller/      # un contrôleur par famille de failles (vuln + fix)
-    │   ├── model/ repository/
-    └── resources/           # application.yml, schema.sql, data.sql, templates/
+├── pom.xml                 # deps anciennes (CVE) + plugins CycloneDX / Dependency-Check
+├── Dockerfile · docker-compose.yml
+├── src/main/
+│   ├── java/com/vulnshop/  # controller (endpoints), model, repository, service, config
+│   └── resources/          # application.yml, templates/, static/
+└── reports/                # entrées du framework
+    ├── bom.json · bom.xml                          # SBOM CycloneDX
+    ├── cve-inventory.md                            # inventaire CVE
+    ├── dependency-tree.txt · dependency-list.txt · resolved-dependencies.txt · effective-pom.xml
+    ├── trivy-image.txt                             # scan Trivy (image)
+    ├── matrice-priorisation.docx                   # CVSS + EPSS + KEV + Reachability + Exposure
+    └── inventaire-dependances*.docx
 ```
-
-## Intégration au dépôt `plateforme-secure`
-VulnShop est la **cible** ; le pipeline DevSecOps, les manifests K8s durcis, la Data
-Security et le pipeline ML du dépôt `plateforme-secure` pointent dessus.

@@ -1,4 +1,4 @@
-# VulnShop — application cible volontairement vulnérable (SBOM · Reachability · Exposure)
+# VulnShop : application cible volontairement vulnérable (SBOM · Reachability · Exposure)
 
 Application **Spring Boot délibérément vulnérable**, utilisée comme **application cible**
 du projet  *« Framework intelligent d'analyse et de priorisation des vulnérabilités

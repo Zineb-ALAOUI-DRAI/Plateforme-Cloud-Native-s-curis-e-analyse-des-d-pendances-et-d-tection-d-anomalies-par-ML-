@@ -1,12 +1,10 @@
 # VulnShop — application cible volontairement vulnérable (SBOM · Reachability · Exposure)
 
 Application **Spring Boot délibérément vulnérable**, utilisée comme **application cible**
-du projet PFE *« Framework intelligent d'analyse et de priorisation des vulnérabilités
+du projet  *« Framework intelligent d'analyse et de priorisation des vulnérabilités
 des dépendances logicielles, basé sur SBOM, Reachability Analysis et Exposure Analysis »*.
 
-VulnShop **n'est pas le framework** : c'est l'application que le framework analyse. Elle lui
-fournit des entrées réalistes — un `pom.xml` aux dépendances anciennes (CVE réelles), une
-SBOM CycloneDX, et des sorties de scanners (OWASP Dependency-Check, Trivy).
+
 
 >  **LAB ISOLÉ UNIQUEMENT.** Vulnérabilités intentionnelles. Ne jamais exposer sur un
 > réseau public — lier à `localhost`.
